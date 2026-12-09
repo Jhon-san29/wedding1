@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: HOW TO USE THIS FILE (07-iphone-invitation.html)  iPhone-style invitation
+Idea: guests see a phone LOCK SCREEN, unlock it, and open APPS (Calendar, Maps, Notes, Photos, Video, Messages, Phone, RSVP, Wallet).
+Original design inspired by the open-source "iphone-wedding-invitation" concept. No Apple logos or Apple code are used.
+Search this file for the word GUIDE to jump to every fix point.
+ NOTE: ALL YOUR DETAILS (names, date, venue, phone, texts, media paths) ARE NOW IN data-07.js, in the same folder. Edit that file only; this HTML holds the design.
+ PICTURES use FIXED NAMES, nothing to run: photos/1.jpg, photos/2.jpg, photos/3.jpg ... (in order, no gaps). Wallpaper (07): background.png in the photos folder or next to the HTML. KPay QR (07): QR/qr.png. Extensions .jpg .jpeg .png .webp all work. See GUIDE: MEDIA LOADER in media.js.
+ 1. Names, date, venue, phone, chat, gift info, ALL Burmese texts, media paths -> "GUIDE: DETAILS" (script)
+ 2. Wallpapers: put photos/lock.jpg and photos/home.jpg. Gradient colours -> "GUIDE: COLOURS"
+ 3. Media folders next to this file: photos/01.jpg..06.jpg, photos/lock.jpg, photos/home.jpg, photos/gift-qr.png, video/prewedding.mp4, audio/music.mp3
+ 4. Background music has no visible player; it starts when the guest unlocks the phone.
+COMMON PROBLEMS
+ - Blank page after editing: a quote or comma was removed inside DETAILS.
+ - Burmese shows as boxes: Google Fonts need internet.
+ - Missing image: file name is case sensitive.
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - wallpaper gradients (used when lock.jpg / home.jpg are missing) and accent */
+:root{--sq:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 50C0 12.5 12.5 0 50 0s50 12.5 50 50-12.5 50-50 50S0 87.5 0 50z'/%3E%3C/svg%3E") center/100% 100% no-repeat;--f:-apple-system,'SF Pro Text','Noto Sans Myanmar',system-ui,sans-serif;--gl:linear-gradient(165deg,#2b1410,#7a4a2a 55%,#d2a95e);--gh:linear-gradient(165deg,#141f2e,#3a3550 55%,#8a6a50);--ac:#0a84ff;box-sizing:border-box}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2a2a33,#0c0c10);font-family:-apple-system,'SF Pro Text','Noto Sans Myanmar',system-ui,sans-serif;color:#fff;overflow:hidden}
+/* GUIDE: CSS PHONE - on desktop the phone is a framed 390x844 box, on phones it is full screen */
+#phone{position:relative;width:390px;height:min(844px,calc(100svh - 24px));border-radius:50px;border:9px solid #0b0b0d;box-shadow:0 0 0 2px #3a3a42,0 40px 90px rgba(0,0,0,.6);overflow:hidden;background:#000}
+@media (max-width:520px){body{display:block}#phone{width:100vw;height:100svh;border:0;border-radius:0;box-shadow:none}}
+.sb{position:absolute;top:0;left:0;right:0;height:50px;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;pointer-events:none}
+.sb svg{height:12px;margin-left:5px;vertical-align:middle}
+#lock,#home{position:absolute;inset:0}
+#lock{z-index:30;background:var(--wp,none) center/cover,var(--gl);transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .8s;text-align:center}
+#lock::before,#home::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.05) 40%,rgba(0,0,0,.45))}
+#lock>*{position:relative}
+#lock.up{transform:translateY(-105%);opacity:0;pointer-events:none}
+#lock .dt{margin-top:76px;font-size:19px;font-weight:500;opacity:.95}
+#lock .tm{font-size:92px;font-weight:700;letter-spacing:-2px;line-height:1.05}
+#lock .nm{margin-top:14px;font-size:21px;font-weight:500;line-height:1.7}
+/* GUIDE: CSS SLIDER - slide-to-open bar on the lock screen (knob = white circle). Position: bottom value */
+.slide{position:absolute!important;left:18px;right:18px;bottom:96px;height:64px;border-radius:32px;background:rgba(255,255,255,.22);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow:hidden;--p:0}
+.knob{position:absolute;left:4px;top:4px;width:56px;height:56px;border-radius:50%;background:#fff;border:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;z-index:2;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.lbl{position:absolute;inset:0;padding-left:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;opacity:calc(1 - var(--p)*1.4);font-size:16px;font-weight:700;line-height:1.5}
+.lbl small{font-size:12px;font-weight:500}
+.lbl b,.lbl small{background:linear-gradient(90deg,rgba(255,255,255,.55) 35%,#fff 50%,rgba(255,255,255,.55) 65%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shm 2.6s linear infinite}
+@keyframes shm{to{background-position:-200% 0}}
+.hm{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#fff;z-index:60;cursor:pointer;box-shadow:0 0 0 14px transparent}
+#home{background:var(--wp,none) center/cover,var(--gh);padding:58px 16px 0}
+#home>*{position:relative}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.w{aspect-ratio:1;border-radius:22px;padding:14px;position:relative;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit}
+.wc{background:#fff;color:#111}.wc small{color:#ff3b30;font-weight:700;font-size:12px;letter-spacing:.05em}.wc .d{font-size:46px;font-weight:300;line-height:1.15}.wc p{margin:0;font-size:11.5px;line-height:1.55;color:#444}
+.wm{background:linear-gradient(135deg,#bfe3c0,#9fd0e6);color:#111;display:flex;flex-direction:column;justify-content:flex-end}.wm svg.bg{position:absolute;inset:0;opacity:.55}.wm b{position:relative;font-size:13px;line-height:1.5}.wm small{position:relative;color:#333}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 6px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;font:500 11px/1.4 var(--f);cursor:pointer;opacity:0;transform:translateY(14px) scale(.9)}
+/* GUIDE: CSS ICONS - each app icon is a drawn SVG (see GUIDE: ICONS in the script) cut into an iOS-style rounded square (--sq) with a soft shadow */
+.ico{display:block;width:60px;height:60px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ico svg{display:block;width:60px;height:60px;-webkit-mask:var(--sq);mask:var(--sq)}
+#home.on .ic,#home.on .dock .ic{opacity:1;transform:none;transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k)*.07s + .3s)}
+.dock{position:absolute!important;left:12px;right:12px;bottom:26px;height:86px;border-radius:30px;background:rgba(255,255,255,.24);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:grid;grid-template-columns:repeat(4,1fr);align-items:center}
+.dock .ic{font-size:0}
+#app{position:absolute;inset:0;z-index:20;background:#f2f2f7;color:#111;display:none;flex-direction:column;border-radius:44px;transform:scale(.1);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s,border-radius .5s;overflow:hidden}
+#app.show{display:flex}#app.open{transform:none;opacity:1;border-radius:0}
+.ah{padding:54px 14px 10px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:19px;background:rgba(242,242,247,.92);border-bottom:1px solid #ddd}
+.ah button{border:0;background:none;color:var(--ac);font:400 17px var(--f);padding:4px 6px;cursor:pointer}
+.ab{flex:1;overflow-y:auto;padding:14px 16px 90px;line-height:1.85}
+.cd{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.cd small{display:block;color:#8a8a8e;font-size:12.5px}
+.btn{display:inline-block;border:0;background:var(--ac);color:#fff;border-radius:12px;padding:12px 20px;font:500 16px var(--f);text-decoration:none;cursor:pointer;width:100%;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px 0}.cal b{font-size:12px;color:#8a8a8e}.cal span{width:34px;height:34px;line-height:34px;margin:auto;border-radius:50%}.cal .on{background:#ff3b30;color:#fff;font-weight:700}
+.ev{border-left:4px solid #ff3b30;padding-left:12px;margin:10px 0}.ev b{display:block}.ev span{color:#666;font-size:14px}
+.nt{background:#fffbe6;border-radius:16px;padding:18px;font-size:16px}.nt h3{margin:0 0 6px;font-size:21px}
+.map{height:300px;border-radius:18px;background:linear-gradient(135deg,#d6ecd4,#cfe6f0);position:relative;overflow:hidden;margin-bottom:12px}.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .pn{position:absolute;left:50%;top:44%;width:46px;height:46px;margin:-46px 0 0 -23px;background:#ff3b30;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 14px rgba(0,0,0,.3)}.map .pn::after{content:'';position:absolute;inset:14px;border-radius:50%;background:#fff}
+.mg{columns:2;column-gap:8px}.mg div{break-inside:avoid;margin-bottom:8px;border-radius:12px;overflow:hidden;background:#d9d9de;min-height:120px;position:relative;cursor:pointer}.mg div:nth-child(3n+1){min-height:190px}.mg img{display:block;width:100%;position:relative}.mg span{position:absolute;left:10px;top:8px;color:#888;font-size:13px}
+#pv{position:absolute;inset:0;z-index:70;background:#000;display:none;overflow-x:auto;scroll-snap-type:x mandatory;white-space:nowrap}
+#pv.on{display:flex}#pv img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+video{width:100%;border-radius:16px;background:#000}
+.bb{max-width:78%;padding:10px 14px;border-radius:20px;margin:6px 0;font-size:16px;line-height:1.6;width:fit-content}.bb.r{background:#e9e9eb;border-bottom-left-radius:6px}.bb.s{background:#34c759;color:#fff;margin-left:auto;border-bottom-right-radius:6px}
+.ct{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:inherit}.ct .cb{flex:none;display:flex;align-items:center;gap:6px;background:#34c759;color:#fff;border-radius:22px;padding:9px 16px;font-weight:500;font-size:15px}.ct svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}
+.url{background:#e3e3e8;border-radius:12px;padding:8px 14px;text-align:center;font-size:14px;color:#555;margin-bottom:14px}
+form{display:grid;gap:12px}form label{font-size:13px;color:#6c6c70}
+input[type=text],select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #d1d1d6;background:#fff;font:16px var(--f)}
+.rad{display:flex;gap:8px}.rad label{flex:1;margin:0;padding:11px;border-radius:12px;background:#fff;border:1px solid #d1d1d6;text-align:center;color:#111;cursor:pointer}.rad input{display:none}.rad input:checked+span{color:var(--ac);font-weight:700}
+.wl{background:linear-gradient(135deg,#1c1c1e,#3b3226);color:#f1e2bd;border-radius:20px;padding:22px;text-align:center}.wl img{width:210px;height:210px;border-radius:14px;background:#fff;display:block;margin:14px auto;object-fit:contain}
+#phone.inapp .sb{filter:invert(1)}#phone.inapp .hm{background:#222}
+#home::before{background:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.18) 45%,rgba(0,0,0,.5))}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6df083"/><stop offset="1" stop-color="#14b53f"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff"/><stop offset="1" stop-color="#0a64f0"/></linearGradient>
+<linearGradient id="gYellow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffbd14"/></linearGradient>
+<linearGradient id="gBlack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3f"/><stop offset="1" stop-color="#050506"/></linearGradient>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#d7f0ff"/></linearGradient>
+</defs></svg>
+<audio id="aud" loop></audio>
+<div id="phone">
+ <div class="sb"><span id="sbt"></span><span><svg viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="21" height="11" rx="3.5" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/><rect x="23" y="4" width="2" height="4" rx="1" fill="#fff" opacity=".5"/></svg></span></div>
+ <!-- GUIDE: LOCK SCREEN - first thing guests see. Text comes from DETAILS. Wallpaper: photos/lock.jpg -->
+ <section id="lock"><div class="dt" id="ld"></div><div class="tm" id="lt"></div><div class="nm" id="ln"></div>
+  <div class="slide" id="sl"><button class="knob" id="kn" aria-label="Slide to open"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><div class="lbl"><b id="pt1"></b><small id="pt2"></small></div></div></section>
+ <!-- GUIDE: HOME SCREEN - widgets, app icons and dock are built by the script. Wallpaper: photos/home.jpg -->
+ <section id="home"></section>
+ <div id="app"><div class="ah"><button id="bk">‹</button><span id="at"></span></div><div class="ab" id="ab"></div></div>
+ <div id="pv"></div>
+ <i class="hm" id="hm" aria-label="Home"></i>
+</div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+/* GUIDE: DETAILS moved to data-07.js (same folder). Edit that file, not this one. */
+/* ============ GUIDE: SCRIPT (code below, edit only if you know what you are changing) ============ */
+const $=id=>document.getElementById(id),T=C.t,D=new Date(C.date);
+const bd=s=>String(s).replace(/\d/g,d=>"၀၁၂၃၄၅၆၇၈၉"[d]),pad=n=>String(n).padStart(2,"0");
+const ph=$("phone");
+/* GUIDE: WALLPAPER - background.png (or .jpg/.jpeg/.webp) becomes the wallpaper of the lock screen and home screen */
+MEDIA.ready.then(()=>{if(MEDIA.bg)document.documentElement.style.setProperty("--wp",`url("${MEDIA.bg}")`)});
+function clock(){const n=new Date(),t=pad(n.getHours())+":"+pad(n.getMinutes());$("sbt").textContent=t;$("lt").textContent=t}
+clock();setInterval(clock,20000);
+$("ld").textContent=C.dateText;$("ln").innerHTML=T.inv+"<br>"+C.groom+" &amp; "+C.bride;$("pt1").textContent=T.pl1;$("pt2").textContent=T.pl2;
+document.title=C.groom+" & "+C.bride;
+/* icons: g=glyph path, c=background */
+const G={cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',map:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',notes:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/>',photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 3-2 6 4"/>',video:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',msg:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',rsvp:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 6 9-6"/>',wallet:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 10l13-5v2M16 13h3"/>'};
+/* GUIDE: ICONS - app icons are drawn here as SVG (60x60 grid). Colours: change the hex values or the gradients in the <defs> block near the top of the page. */
+const R='<rect width="60" height="60" fill="';
+const ICN={
+ phone:()=>R+'url(#gGreen)"/><path transform="translate(15 15) scale(1.25)" fill="#fff" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/>',
+ msg:()=>R+'url(#gGreen)"/><path fill="#fff" d="M30 14C19.5 14 11 20.8 11 29.2c0 4.5 2.3 8.5 6 11.2-.3 3-1.6 5.4-3.2 7 3.8-.3 7-1.8 9.4-3.9 2.2.6 4.5.9 6.8.9 10.5 0 19-6.8 19-15.2S40.5 14 30 14z"/>',
+ cal:()=>R+'#fff"/><text x="30" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#ff3b30">'+C.wd[D.getDay()]+'</text><text x="30" y="47" text-anchor="middle" font-size="29" font-weight="300" fill="#1c1c1e" font-family="-apple-system,Helvetica,Arial,sans-serif">'+D.getDate()+'</text>',
+ map:()=>R+'#f2eee3"/><path d="M0 0h26L0 34z" fill="#bde3a8"/><path d="M60 38v22H34z" fill="#9fd1f0"/><path d="M-4 44L64 14" stroke="#fff" stroke-width="9"/><path d="M-4 44L64 14" stroke="#ffd25a" stroke-width="3.5"/><path d="M20 62V-2" stroke="#fff" stroke-width="5"/><path d="M30 14a9 9 0 0 1 9 9c0 7-9 17-9 17s-9-10-9-17a9 9 0 0 1 9-9z" fill="#ff3b30"/><circle cx="30" cy="23" r="3.6" fill="#fff"/>',
+ notes:()=>R+'#fff"/><rect width="60" height="17" fill="url(#gYellow)"/><path d="M11 29h38M11 37h38M11 45h24" stroke="#d6d6db" stroke-width="2.2" stroke-linecap="round"/>',
+ video:()=>R+'url(#gBlack)"/><circle cx="30" cy="30" r="15" fill="none" stroke="#fff" stroke-width="3"/><path d="M26 22.5l12 7.5-12 7.5z" fill="#fff"/>',
+ rsvp:()=>R+'url(#gBlue)"/><rect x="11" y="17" width="38" height="27" rx="4.5" fill="#fff"/><path d="M12 20l18 14 18-14" fill="none" stroke="#2f80ff" stroke-width="2.8" stroke-linejoin="round"/>',
+ wallet:()=>R+'url(#gBlack)"/><rect x="9" y="12" width="42" height="16" rx="4" fill="#ff9f0a"/><rect x="9" y="17" width="42" height="16" rx="4" fill="#ffd60a"/><rect x="9" y="22" width="42" height="16" rx="4" fill="#32d74b"/><rect x="9" y="27" width="42" height="16" rx="4" fill="#0a84ff"/><rect x="7" y="33" width="46" height="20" rx="5" fill="#3a3a3c"/><path d="M7 38h46" stroke="#4c4c50" stroke-width="1.5"/>',
+ photos:()=>R+'#fff"/><rect x="9" y="11" width="42" height="38" rx="6" fill="url(#gSky)"/><circle cx="23" cy="24" r="5" fill="#ffe27a"/><path d="M9 41l13-11 10 8 8-6 11 9v2a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6z" fill="#4cc277"/>'};
+const icon=(k,i,lab=true)=>`<button class="ic" style="--k:${i}" data-a="${k}"><span class="ico"><svg viewBox="0 0 60 60">${ICN[k]()}</svg></span>${lab?T[k]:""}</button>`;
+/* HOME */
+const MAPSVG='<svg class="bg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2.4"><path d="M-5 70L40 55L70 75L105 50M30 -5L45 55L38 105M70 -5L72 75"/></svg>';
+$("home").innerHTML=`<div class="wg"><button class="w wc" data-a="cal"><small>${C.mon[D.getMonth()]}</small><div class="d">${bd(D.getDate())}</div><p><b>${C.events[0].t}</b></p><p>${C.events[0].tm}</p></button><button class="w wm" data-a="map">${MAPSVG}<b>${C.venue}</b><small>${C.addr}</small></button></div><div class="grid">${["notes","video","wallet","msg"].map((k,i)=>icon(k,i)).join("")}</div><div class="dock">${["phone","rsvp","photos","map"].map((k,i)=>icon(k,i+5,false)).join("")}</div>`;
+/* APPS */
+const tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const ph2=(a)=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small style="display:block;color:#8a8a8e">${a.p}</small></span><span class="cb"><svg viewBox="0 0 24 24">${G.phone}</svg>${T.call}</span></a>`;
+function calApp(){const f=new Date(D.getFullYear(),D.getMonth(),1).getDay(),n=new Date(D.getFullYear(),D.getMonth()+1,0).getDate();
+ let c=C.wd.map(w=>`<b>${w}</b>`).join("")+"<i></i>".repeat(f);for(let d=1;d<=n;d++)c+=`<span class="${d==D.getDate()?"on":""}">${bd(d)}</span>`;
+ return `<div class="cd"><b style="font-size:20px">${C.mon[D.getMonth()]} ${bd(D.getFullYear())}</b><div class="cal" style="margin-top:10px">${c}</div></div><div class="cd"><small>${C.dateText}</small>${C.events.map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}<br>${C.venue}</span></div>`).join("")}</div>`}
+const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+const A={
+ cal:[T.cal,calApp],
+ map:[T.map,()=>`<div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2.2"><path d="M-5 70L40 55L70 75L105 50M30 -5L45 55L38 105M70 -5L72 75M-5 25L60 35L105 20"/></svg><div class="pn"></div></div><div class="cd"><b style="font-size:19px">${C.venue}</b><small>${C.addr}</small></div><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps}</a>`],
+ notes:[T.notes,()=>`<div class="nt"><h3>${T.inv}</h3>${C.notes.map(p=>`<p>${p}</p>`).join("")}<p><b>${T.dateL}:</b> ${C.dateText}<br>${C.timeText}<br><b>${T.placeL}:</b> ${C.venue}<br>${C.addr}<br><b>${T.dressL}:</b> ${C.dress}</p></div>`],
+ photos:[T.photos,()=>`<div class="mg">${MEDIA.photos.length?"":`<div class="cd">${T.noPhotos}</div>`}${MEDIA.photos.map((p,i)=>`<div data-i="${i}"><span>${pad(i+1)}</span><img src="${p}" alt="" loading="lazy" onerror="this.remove()"></div>`).join("")}</div>`],
+ video:[T.video,()=>`<video controls playsinline preload="metadata" src="${C.video}" onerror="this.outerHTML='<div class=cd>${T.noVideo}</div>'"></video>`],
+ msg:[T.msg,()=>C.chat.map(m=>`<div class="bb ${m.s?"s":"r"}">${m.t}</div>`).join("")],
+ phone:[T.phone,()=>`<div class="cd">${C.contacts.map(ph2).join("<hr style='border:0;border-top:1px solid #eee'>")}</div>`],
+ rsvp:[T.rsvp,()=>`<div class="url">${C.groom} &amp; ${C.bride}</div><form id="rf"><div><label>${T.fName}</label><input type="text" id="nm" required></div><div class="rad"><label><input type="radio" name="at" value="${T.yes}" checked><span>${T.yes}</span></label><label><input type="radio" name="at" value="${T.no}"><span>${T.no}</span></label></div><div><label>${T.fGuests}</label><select id="gs"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div><div><label>${T.fWish}</label><textarea id="wm" rows="3"></textarea></div><button class="btn" type="submit">${T.send}</button></form>`],
+ wallet:[T.wallet,()=>`<div class="wl"><div>${C.gift.title}</div>${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:`<div class="cd" style="color:#333;margin:14px 0">${T.noQr}</div>`}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`]
+};
+let cur=null;
+async function openApp(k,el){await MEDIA.ready;const [t,h]=A[k];cur=k;$("at").textContent=t;$("ab").innerHTML=h();$("ab").scrollTop=0;
+ const r=ph.getBoundingClientRect(),e=el.getBoundingClientRect();$("app").style.transformOrigin=(e.left+e.width/2-r.left)+"px "+(e.top+e.height/2-r.top)+"px";
+ ph.classList.add("inapp");$("app").classList.add("show");void $("app").offsetWidth;$("app").classList.add("open");
+ if(k=="rsvp")$("rf").onsubmit=ev=>{ev.preventDefault();const m=`${C.groom} & ${C.bride} - ${$("nm").value}: ${document.querySelector("input[name=at]:checked").value}. ${T.fGuests}: ${$("gs").value}. ${$("wm").value}`;window.open("https://wa.me/"+C.phone.replace(/\D/g,"")+"?text="+encodeURIComponent(m),"_blank","noopener")}}
+function closeApp(){if($("pv").classList.contains("on"))return $("pv").classList.remove("on");if(!cur)return;$("app").classList.remove("open");ph.classList.remove("inapp");cur=null;setTimeout(()=>{if(!cur)$("app").classList.remove("show")},520)}
+$("home").onclick=e=>{const b=e.target.closest("[data-a]");if(b)openApp(b.dataset.a,b)};
+$("bk").onclick=closeApp;$("hm").onclick=()=>cur?closeApp():0;
+$("ab").onclick=e=>{const t=e.target.closest(".mg div");if(!t)return;const v=$("pv");v.innerHTML=MEDIA.photos.map(p=>`<img src="${p}" alt="">`).join("");v.classList.add("on");v.scrollLeft=t.dataset.i*v.clientWidth;v.onclick=()=>v.classList.remove("on")};
+/* unlock: tap the pill, or swipe up on the lock screen */
+let y0=null;function unlock(){if($("lock").classList.contains("up"))return;$("lock").classList.add("up");$("home").classList.add("on");play()}
+/* GUIDE: SLIDER - drag the white knob to the right to open (about 75% of the way). A plain tap makes the knob nudge as a hint; Enter key also opens */
+const kn=$("kn"),sl=$("sl");let dx=null,x0=0;const mx=()=>sl.clientWidth-kn.offsetWidth-8;
+kn.onpointerdown=e=>{e.stopPropagation();x0=e.clientX;dx=0;kn.setPointerCapture(e.pointerId);kn.style.transition="none"};
+kn.onpointermove=e=>{if(dx===null)return;dx=Math.max(0,Math.min(mx(),e.clientX-x0));kn.style.transform=`translateX(${dx}px)`;sl.style.setProperty("--p",dx/mx())};
+kn.onpointerup=kn.onpointercancel=()=>{if(dx===null)return;kn.style.transition="";const d=dx;dx=null;
+ if(d>mx()*.75){kn.style.transform=`translateX(${mx()}px)`;sl.style.setProperty("--p",1);unlock()}
+ else if(d<6){kn.style.transform="translateX(46px)";setTimeout(()=>kn.style.transform="",320)}
+ else{kn.style.transform="";sl.style.setProperty("--p",0)}};
+kn.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();unlock()}};$("lock").onpointerdown=e=>y0=e.clientY;$("lock").onpointerup=e=>{if(y0!==null&&y0-e.clientY>60)unlock();y0=null};
+/* GUIDE: BACKGROUND MUSIC - no visible player. Starts on the first tap or unlock. Volume: change 0.6 (0 silent to 1 full) */
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false;
+const play=()=>aud.play().then(()=>{on=true}).catch(()=>{});
+const EV=["pointerdown","touchend","keydown","click"],go=()=>play().then(()=>{if(on)EV.forEach(e=>removeEventListener(e,go,true))});
+EV.forEach(e=>addEventListener(e,go,true));
+document.addEventListener("visibilitychange",()=>{if(!on)return;document.hidden?aud.pause():aud.play().catch(()=>{})});
+</script>
+</body>
+</html>

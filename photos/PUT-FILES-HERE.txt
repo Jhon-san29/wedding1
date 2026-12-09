@@ -1,0 +1,2 @@
+Put pre-wedding pictures here named 1.jpg, 2.jpg, 3.jpg ... in order with no gaps (.jpg .jpeg .png .webp all work).
+Wallpaper for design 07: a picture named background.png (or .jpg/.webp) here or next to the HTML.

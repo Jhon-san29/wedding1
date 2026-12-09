@@ -1,0 +1,1 @@
+Put your KBZ Pay (KPay) QR picture here and name it qr.png (or qr.jpg / qr.webp / kpay.png). Used by design 07 (Wallet app).
